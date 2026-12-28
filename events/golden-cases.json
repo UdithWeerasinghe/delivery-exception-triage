@@ -1,0 +1,7 @@
+[
+  {"text": "The fresh salmon arrived at 14 degrees and felt warm to the touch.", "category": "food_safety"},
+  {"text": "The truck has not arrived yet, it was due at 7:30 am.", "category": "late_delivery"},
+  {"text": "We ordered 20 cases of pasta boxes and received only 12.", "category": "missing_or_wrong_items"},
+  {"text": "The cartons of flour sacks were crushed when we opened the truck.", "category": "damaged_goods"},
+  {"text": "We were charged twice for DO-48213.", "category": "billing_dispute"}
+]

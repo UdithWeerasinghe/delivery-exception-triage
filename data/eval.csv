@@ -1,0 +1,201 @@
+text,label
+"Urgent: This pallet belongs to another customer, please collect it from the hospital kitchen.",missing_or_wrong_items
+"Hello, The refund has not reached our account yet. Contact [NAME] on [PHONE].",billing_dispute
+"Our bill shows 39 cases at the old rate, please fix the unit price. Contact [NAME] on [PHONE].",billing_dispute
+Urgent: The invoice lists 11 cases of flour sacks but only 6 were on the pallet. Please call [PHONE].,missing_or_wrong_items
+"Hello, The invoice lists 32 cases of soy sauce bottles but only 21 were on the pallet.",missing_or_wrong_items
+"Hi team, The invoice price for coffee beans is not the contract price.",billing_dispute
+Seal is broken and the bags of basmati rice are split. Contact [NAME] on [PHONE].,damaged_goods
+The discount we agreed on is missing from the invoice.,billing_dispute
+Stop at the school canteen was skipped and the driver will come back tomorrow. Please call [PHONE].,late_delivery
+"Hello, We are still waiting for the credit note for the returned soy sauce bottles. The driver was [NAME].",billing_dispute
+"Hello, You delivered the small pack of soy sauce bottles, we asked for the large one. Order DO-91978.",missing_or_wrong_items
+"Wrong company name on the invoice, we need a corrected one for our accounts team. Please reply today.",billing_dispute
+"Urgent: The minced beef looks spoiled, please advise what to do with it.",food_safety
+"Hello, The olive oil bottles is not in the delivery although it is on the note. Please reply today.",missing_or_wrong_items
+"This pallet belongs to another customer, please collect it from the hotel kitchen.",missing_or_wrong_items
+"Hi team, The sliced ham has a bad smell and we do not want to serve it. Order DO-36918.",food_safety
+We received lentils but we ordered soy sauce bottles. Contact [NAME] on [PHONE].,missing_or_wrong_items
+"Urgent: The fresh salmon looks spoiled, please advise what to do with it. Thank you.",food_safety
+The pallet fell over during unloading at the beach grill and cases split open.,damaged_goods
+"Hi team, Stop at the beach grill was skipped and the driver will come back tomorrow.",late_delivery
+The olive oil bottles is not in the delivery although it is on the note. Please reply today.,missing_or_wrong_items
+"Hello, Wrong item on the truck, lentils instead of olive oil bottles. The driver was [NAME].",missing_or_wrong_items
+This is [NAME] from the school canteen. Received count is short by 12 cases. Please reply today.,missing_or_wrong_items
+"This is [NAME] from the school canteen. Our bill shows 40 cases at the old rate, please fix the unit price.",billing_dispute
+"Our chef refuses the mozzarella, it is slimy and warm.",food_safety
+"Hello, The same order was charged two times on our account. Contact [NAME] on [PHONE].",billing_dispute
+This is [NAME] from the beach grill. Several items are missing from DO-80895. Thank you.,missing_or_wrong_items
+The invoice price for coffee beans is not the contract price. Order DO-72522.,billing_dispute
+Urgent: We paid DO-34620 already but the statement still shows it as open.,billing_dispute
+"Hello, We had to open without stock because the truck was so late. The driver was [NAME].",late_delivery
+"Hello, Temperature logger reads 19C, the frozen dough is thawed. Please call [PHONE].",food_safety
+The driver is stuck in traffic and will miss the delivery window at our main restaurant. Contact [NAME] on [PHONE].,late_delivery
+The invoice price for tomato cans is not the contract price. Contact [NAME] on [PHONE].,billing_dispute
+This is [NAME] from the hospital kitchen. We are still waiting for the credit note for the returned basmati rice.,billing_dispute
+This is [NAME] from the hotel kitchen. The delivery showed up 4 hours after the agreed slot. Contact [NAME] on [PHONE].,late_delivery
+"Hello, Our chef refuses the sliced ham, it is slimy and warm. Please reply today.",food_safety
+Urgent: The truck came 3 hours late and the cream cheese was warm on arrival. The driver was [NAME].,food_safety
+This is [NAME] from the hotel kitchen. Received count is short by 26 cases. Please reply today.,missing_or_wrong_items
+This is [NAME] from our main restaurant. The invoice lists 20 cases of soy sauce bottles but only 8 were on the pallet. Please call [PHONE].,missing_or_wrong_items
+"This is [NAME] from the hospital kitchen. The fresh salmon order has not arrived, the truck is running 5 hours late. The driver was [NAME].",late_delivery
+"The pork ribs order has not arrived, the truck is running 4 hours late. Order DO-13226.",late_delivery
+Urgent: The delivery showed up 6 hours after the agreed slot. Order DO-56506.,late_delivery
+The cooler on the vehicle was off and all the minced beef got warm. Thank you.,food_safety
+The truck came 2 hours late and the sliced ham was warm on arrival. Thank you.,food_safety
+This is [NAME] from the hotel kitchen. The driver dropped our order and the packaging is broken.,damaged_goods
+"Hi team, Wrong company name on the invoice, we need a corrected one for our accounts team. Please reply today.",billing_dispute
+"Urgent: 23 cans of lentils are dented, we refuse them.",damaged_goods
+Received count is short by 16 cases. Please reply today.,missing_or_wrong_items
+"Hi team, The delivery showed up 4 hours after the agreed slot. Contact [NAME] on [PHONE].",late_delivery
+The refund has not reached our account yet. Please call [PHONE].,billing_dispute
+Seal is broken and the bags of soy sauce bottles are split.,damaged_goods
+The driver is stuck in traffic and will miss the delivery window at the beach grill. Order DO-25286.,late_delivery
+"Cracked crate, the sugar bags is leaking everywhere. Please call [PHONE].",damaged_goods
+The mozzarella was left out of the delivery to the harbour branch.,missing_or_wrong_items
+"Hi team, The pallet fell over during unloading at our city cafe and cases split open. Order DO-51946.",damaged_goods
+"Hello, The vehicle had a flat tyre so our delivery is delayed. Please reply today.",late_delivery
+"This is [NAME] from the school canteen. Everything on the bottom of the pallet was squashed, please collect the damaged cases. Contact [NAME] on [PHONE].",damaged_goods
+"Our bill shows 11 cases at the old rate, please fix the unit price. The driver was [NAME].",billing_dispute
+"Where is our truck, DO-79900 should have been here at 9 am.",late_delivery
+"Cracked crate, the tomato cans is leaking everywhere.",damaged_goods
+"Nobody arrived this morning, the order is overdue by 6 hours. Please reply today.",late_delivery
+"Hello, The pasta boxes cartons are wet from rain and ripped. Please reply today.",damaged_goods
+"Hi team, Frozen fish fillets came in soft and defrosted, water is running out of the carton.",food_safety
+"Hello, Where is our truck, DO-23009 should have been here at 6 am.",late_delivery
+"This is [NAME] from the beach grill. Ice cream tubs came in soft and defrosted, water is running out of the carton. Please reply today.",food_safety
+"Only 3 cases of sugar bags were delivered, the order was for 14. Thank you.",missing_or_wrong_items
+Urgent: The driver dropped our order and the packaging is broken.,damaged_goods
+We received coffee beans but we ordered basmati rice. Order DO-80078.,missing_or_wrong_items
+The yoghurt tubs expired yesterday according to the label. Contact [NAME] on [PHONE].,food_safety
+The pallet fell over during unloading at the hotel kitchen and cases split open. Order DO-68314.,damaged_goods
+Received count is short by 29 cases.,missing_or_wrong_items
+Found a dead insect in the flour sacks at our city cafe. Please call [PHONE].,food_safety
+"Hi team, We had to open without stock because the truck was so late. The driver was [NAME].",late_delivery
+"This is [NAME] from the harbour branch. You delivered the small pack of olive oil bottles, we asked for the large one. Contact [NAME] on [PHONE].",missing_or_wrong_items
+We paid DO-73674 already but the statement still shows it as open. The driver was [NAME].,billing_dispute
+"Urgent: Ice cream tubs came in soft and defrosted, water is running out of the carton.",food_safety
+"Hi team, Only 9 cases of sugar bags were delivered, the order was for 21. The driver was [NAME].",missing_or_wrong_items
+"This is [NAME] from the hotel kitchen. Only 15 cases of basmati rice were delivered, the order was for 23. Order DO-12703.",missing_or_wrong_items
+"Urgent: Bottles smashed in transit, there is broken glass on the pallet.",damaged_goods
+"Wrong item on the truck, paper towels instead of pasta boxes. Order DO-58469.",missing_or_wrong_items
+"Urgent: The minced beef looks spoiled, please advise what to do with it. (report 25)",food_safety
+This is [NAME] from the hotel kitchen. We paid DO-70283 already but the statement still shows it as open.,billing_dispute
+This is [NAME] from the hotel kitchen. We paid DO-42776 already but the statement still shows it as open.,billing_dispute
+"Hi team, The boxes for DO-58763 are torn and the olive oil bottles spilled in the truck. Please call [PHONE].",damaged_goods
+The olive oil bottles cartons are wet from rain and ripped. Order DO-27282.,damaged_goods
+Urgent: The pork ribs expired yesterday according to the label.,food_safety
+"Temperature logger reads 15C, the frozen fries is thawed. The driver was [NAME].",food_safety
+Urgent: We had to open without stock because the truck was so late. Please call [PHONE].,late_delivery
+The cream cheese has a bad smell and we do not want to serve it. Please reply today.,food_safety
+"Hello, You delivered the small pack of soy sauce bottles, we asked for the large one.",missing_or_wrong_items
+"Hi team, The flour sacks is not in the delivery although it is on the note.",missing_or_wrong_items
+This is [NAME] from the hospital kitchen. The yoghurt tubs expired yesterday according to the label. Please reply today.,food_safety
+"The arrival time keeps moving, first 7:30 am and now the evening. Please reply today.",late_delivery
+Found a dead insect in the coffee beans at the hotel kitchen.,food_safety
+We are still waiting for the credit note for the returned flour sacks.,billing_dispute
+This is [NAME] from the hotel kitchen. Half of the flour sacks is crushed and cannot be sold. Thank you.,damaged_goods
+Kitchen staff checked the mozzarella and it was 10 degrees inside the box. Contact [NAME] on [PHONE].,food_safety
+The same order was charged two times on our account.,billing_dispute
+"Everything on the bottom of the pallet was squashed, please collect the damaged cases. The driver was [NAME].",damaged_goods
+"7 cans of sugar bags are dented, we refuse them. The driver was [NAME].",damaged_goods
+There is an extra delivery fee on the bill for DO-56934. Order DO-51335.,billing_dispute
+"Hi team, Wrong item on the truck, coffee beans instead of pasta boxes.",missing_or_wrong_items
+Half of the sugar bags is crushed and cannot be sold. Order DO-14738.,damaged_goods
+The truck came 4 hours late and the pork ribs was warm on arrival.,food_safety
+It is past 9 am and the driver has still not come to the airport outlet. Please reply today.,late_delivery
+"Hello, It is past 9 am and the driver has still not come to the school canteen. Contact [NAME] on [PHONE].",late_delivery
+The cooler on the vehicle was off and all the minced beef got warm. Please reply today.,food_safety
+"Our chef refuses the cream cheese, it is slimy and warm. Please reply today.",food_safety
+The vehicle had a flat tyre so our delivery is delayed. Please call [PHONE].,late_delivery
+Urgent: Found a dead insect in the lentils at the beach grill. Thank you.,food_safety
+The driver is stuck in traffic and will miss the delivery window at our city cafe. Please reply today.,late_delivery
+"This is [NAME] from the hotel kitchen. Please check the tax on our last invoice, the total is wrong. Thank you.",billing_dispute
+"Hello, The driver dropped our order and the packaging is broken. Thank you.",damaged_goods
+This is [NAME] from the airport outlet. The lentils cartons are wet from rain and ripped. Please reply today.,damaged_goods
+"33 cans of olive oil bottles are dented, we refuse them.",damaged_goods
+This is [NAME] from the school canteen. The discount we agreed on is missing from the invoice. Contact [NAME] on [PHONE].,billing_dispute
+"Hi team, Several items are missing from DO-50995.",missing_or_wrong_items
+"Hi team, The vehicle had a flat tyre so our delivery is delayed.",late_delivery
+"Hi team, This pallet belongs to another customer, please collect it from our city cafe.",missing_or_wrong_items
+This is [NAME] from the harbour branch. The boxes for DO-72005 are torn and the basmati rice spilled in the truck. Contact [NAME] on [PHONE].,damaged_goods
+"Hi team, Found a dead insect in the coffee beans at the harbour branch.",food_safety
+The basmati rice is not in the delivery although it is on the note.,missing_or_wrong_items
+This is [NAME] from the harbour branch. We received coffee beans but we ordered sugar bags. Thank you.,missing_or_wrong_items
+Several items are missing from DO-75585. Please call [PHONE].,missing_or_wrong_items
+The delivery showed up 5 hours after the agreed slot. Thank you.,late_delivery
+"This is [NAME] from the beach grill. The arrival time keeps moving, first 7:30 am and now the evening. The driver was [NAME].",late_delivery
+The boxes for DO-32692 are torn and the coffee beans spilled in the truck. Contact [NAME] on [PHONE].,damaged_goods
+Kitchen staff checked the minced beef and it was 11 degrees inside the box. Contact [NAME] on [PHONE].,food_safety
+The pallet fell over during unloading at the hospital kitchen and cases split open. Contact [NAME] on [PHONE].,damaged_goods
+"Hello, Nobody arrived this morning, the order is overdue by 6 hours. Order DO-35180.",late_delivery
+"Hi team, The minced beef expired yesterday according to the label. The driver was [NAME].",food_safety
+We received tomato cans but we ordered lentils.,missing_or_wrong_items
+Seal is broken and the bags of tomato cans are split. Contact [NAME] on [PHONE].,damaged_goods
+Kitchen staff checked the pork ribs and it was 10 degrees inside the box. Please reply today.,food_safety
+The refund has not reached our account yet. Contact [NAME] on [PHONE].,billing_dispute
+"This pallet belongs to another customer, please collect it from the hospital kitchen.",missing_or_wrong_items
+"Hello, The cooler on the vehicle was off and all the cream cheese got warm. Please reply today.",food_safety
+This is [NAME] from our main restaurant. The refund has not reached our account yet. The driver was [NAME].,billing_dispute
+Urgent: Several items are missing from DO-75985.,missing_or_wrong_items
+There is an extra delivery fee on the bill for DO-29433.,billing_dispute
+Half of the coffee beans is crushed and cannot be sold.,damaged_goods
+"This is [NAME] from the harbour branch. Please check the tax on our last invoice, the total is wrong. Please call [PHONE].",billing_dispute
+"The arrival time keeps moving, first 9 am and now the evening. The driver was [NAME].",late_delivery
+"Hi team, The same order was charged two times on our account.",billing_dispute
+"Urgent: Our bill shows 17 cases at the old rate, please fix the unit price.",billing_dispute
+"Hello, Wrong company name on the invoice, we need a corrected one for our accounts team. Order DO-75686.",billing_dispute
+"Hello, Wrong company name on the invoice, we need a corrected one for our accounts team.",billing_dispute
+"Our chef refuses the minced beef, it is slimy and warm. Please call [PHONE].",food_safety
+Urgent: The minced beef was left out of the delivery to the airport outlet.,missing_or_wrong_items
+"Hi team, There is an extra delivery fee on the bill for DO-31177.",billing_dispute
+The driver is stuck in traffic and will miss the delivery window at the beach grill. The driver was [NAME].,late_delivery
+"Hello, The chicken breast looks spoiled, please advise what to do with it. Thank you.",food_safety
+The invoice lists 39 cases of coffee beans but only 30 were on the pallet. The driver was [NAME].,missing_or_wrong_items
+"The prawns order has not arrived, the truck is running 3 hours late. Contact [NAME] on [PHONE].",late_delivery
+"Please check the tax on our last invoice, the total is wrong. Contact [NAME] on [PHONE].",billing_dispute
+"This is [NAME] from the school canteen. Wrong item on the truck, pasta boxes instead of flour sacks. Please call [PHONE].",missing_or_wrong_items
+"The arrival time keeps moving, first 2 pm and now the evening. The driver was [NAME].",late_delivery
+"Hi team, The cooler on the vehicle was off and all the cream cheese got warm.",food_safety
+This is [NAME] from the hospital kitchen. The prawns has a bad smell and we do not want to serve it. The driver was [NAME].,food_safety
+Stop at the school canteen was skipped and the driver will come back tomorrow.,late_delivery
+Urgent: Half of the lentils is crushed and cannot be sold.,damaged_goods
+The discount we agreed on is missing from the invoice. (report 24),billing_dispute
+"Hello, The chicken breast was left out of the delivery to the airport outlet. The driver was [NAME].",missing_or_wrong_items
+"Urgent: Nobody arrived this morning, the order is overdue by 4 hours. Please reply today.",late_delivery
+"Bottles smashed in transit, there is broken glass on the pallet. Contact [NAME] on [PHONE].",damaged_goods
+"Hi team, Bottles smashed in transit, there is broken glass on the pallet.",damaged_goods
+The truck came 4 hours late and the pork ribs was warm on arrival. Order DO-91448.,food_safety
+"Hi team, Please check the tax on our last invoice, the total is wrong. Order DO-77692.",billing_dispute
+"Hello, The driver dropped our order and the packaging is broken. Please call [PHONE].",damaged_goods
+"Cracked crate, the lentils is leaking everywhere.",damaged_goods
+"Hi team, Stop at our city cafe was skipped and the driver will come back tomorrow. Please reply today.",late_delivery
+"Hello, The vehicle had a flat tyre so our delivery is delayed.",late_delivery
+"Hi team, Frozen dough came in soft and defrosted, water is running out of the carton. Thank you.",food_safety
+This is [NAME] from the beach grill. We are still waiting for the credit note for the returned soy sauce bottles. Contact [NAME] on [PHONE].,billing_dispute
+"Hello, Where is our truck, DO-59500 should have been here at 7:30 am.",late_delivery
+The boxes for DO-84981 are torn and the olive oil bottles spilled in the truck. Contact [NAME] on [PHONE].,damaged_goods
+"Urgent: 5 cans of flour sacks are dented, we refuse them. The driver was [NAME].",damaged_goods
+The invoice price for olive oil bottles is not the contract price.,billing_dispute
+"Hi team, Seal is broken and the bags of soy sauce bottles are split. Thank you.",damaged_goods
+This is [NAME] from our city cafe. We had to open without stock because the truck was so late. Contact [NAME] on [PHONE].,late_delivery
+"Everything on the bottom of the pallet was squashed, please collect the damaged cases. Thank you.",damaged_goods
+"Everything on the bottom of the pallet was squashed, please collect the damaged cases.",damaged_goods
+The pasta boxes cartons are wet from rain and ripped. The driver was [NAME].,damaged_goods
+The same order was charged two times on our account. Thank you.,billing_dispute
+"This is [NAME] from our city cafe. Cracked crate, the olive oil bottles is leaking everywhere. Contact [NAME] on [PHONE].",damaged_goods
+"This is [NAME] from the hotel kitchen. Nobody arrived this morning, the order is overdue by 6 hours.",late_delivery
+Urgent: It is past 11 am and the driver has still not come to our city cafe. Please reply today.,late_delivery
+There is an extra delivery fee on the bill for DO-54677. Please reply today.,billing_dispute
+"Temperature logger reads 12C, the ice cream tubs is thawed. Thank you.",food_safety
+"Hi team, Where is our truck, DO-47569 should have been here at 9 am.",late_delivery
+Urgent: It is past 11 am and the driver has still not come to the harbour branch. Order DO-22049.,late_delivery
+This is [NAME] from our city cafe. The minced beef was left out of the delivery to the harbour branch.,missing_or_wrong_items
+"Bottles smashed in transit, there is broken glass on the pallet. The driver was [NAME].",damaged_goods
+The discount we agreed on is missing from the invoice. Please call [PHONE].,billing_dispute
+The prawns has a bad smell and we do not want to serve it. The driver was [NAME].,food_safety
+"Only 8 cases of pasta boxes were delivered, the order was for 18.",missing_or_wrong_items
+Urgent: Kitchen staff checked the yoghurt tubs and it was 9 degrees inside the box. Order DO-35025.,food_safety
+"Hi team, The yoghurt tubs order has not arrived, the truck is running 3 hours late.",late_delivery
+"You delivered the small pack of lentils, we asked for the large one. The driver was [NAME].",missing_or_wrong_items
+"Temperature logger reads 14C, the frozen fish fillets is thawed.",food_safety

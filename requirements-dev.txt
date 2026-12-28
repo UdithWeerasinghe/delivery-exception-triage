@@ -1,0 +1,4 @@
+-r requirements.txt
+boto3>=1.42,<2
+pytest>=8,<10
+cfn-lint>=1.40,<2

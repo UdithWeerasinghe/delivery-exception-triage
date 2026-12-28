@@ -1,0 +1,70 @@
+name: 2 - Build model candidate
+
+# Builds the images, then runs the SageMaker pipeline: train, evaluate, gate, register.
+# The result is a candidate that waits for human approval. This workflow cannot deploy.
+on:
+  push:
+    branches: [main]
+    paths: ['ml/**', 'data/**', 'pipeline/**', 'config/gate.json', 'requirements.txt']
+  workflow_dispatch:
+    inputs:
+      training_data:
+        description: Choose train_degraded.csv to prove that the cloud gate rejects a bad model
+        type: choice
+        options: [train.csv, train_degraded.csv]
+        default: train.csv
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Skipped until the AWS setup is finished and the repository variables exist.
+    if: github.ref == 'refs/heads/main' && vars.AWS_BUILD_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TRAINING_DATA: ${{ inputs.training_data || 'train.csv' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - run: pip install 'boto3>=1.42,<2'
+      - name: Get short-lived AWS credentials for the build role
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_BUILD_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 3600
+      - name: Choose the version
+        id: version
+        run: echo "value=v${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build and push images
+        id: images
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: bash scripts/build-images.sh "$VERSION"
+      - name: Run the SageMaker pipeline
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          TRAINING_IMAGE: ${{ steps.images.outputs.training_image }}
+          SERVING_IMAGE: ${{ steps.images.outputs.serving_image }}
+        run: |
+          extra=()
+          if [[ "$TRAINING_DATA" == train_degraded.csv ]]; then
+            extra+=(--expect-rejection)
+          fi
+          python pipeline/run_pipeline.py --version "$VERSION" --commit "$GITHUB_SHA" \
+            --training-image "$TRAINING_IMAGE" --serving-image "$SERVING_IMAGE" \
+            --training-data "$TRAINING_DATA" "${extra[@]}"

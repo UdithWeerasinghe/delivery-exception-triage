@@ -1,0 +1,28 @@
+$ python ml/local_release_test.py
+Trained version local-test on 450 rows from train.csv
+
+Evaluation of local-test on 200 unseen reports
+  PASS  food_safety_recall       0.950   required >= 0.9
+  PASS  macro_f1                 0.965   required >= 0.8
+  PASS  minimum_class_recall     0.900   required >= 0.65
+  PASS  food_safety_support     40.000   required >= 30
+  info  accuracy                 0.965   not used by the gate
+
+GATE PASSED. The pipeline would register this model as PendingManualApproval.
+exit code: 0
+
+$ python ml/local_release_test.py --data data/train_degraded.csv
+Trained version local-test on 450 rows from train_degraded.csv
+
+Evaluation of local-test on 200 unseen reports
+  FAIL  food_safety_recall       0.225   required >= 0.9
+  FAIL  macro_f1                 0.743   required >= 0.8
+  FAIL  minimum_class_recall     0.225   required >= 0.65
+  PASS  food_safety_support     40.000   required >= 30
+  info  accuracy                 0.750   not used by the gate
+
+GATE FAILED. The model is not registered and cannot be approved or deployed.
+  - food_safety_recall is 0.225, required at least 0.9
+  - macro_f1 is 0.743, required at least 0.8
+  - minimum_class_recall is 0.225, required at least 0.65
+exit code: 1

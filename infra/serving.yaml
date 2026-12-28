@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Delivery triage - endpoint for one approved model package
+
+# Adapted from template.yaml in the SageMaker workshop repository (see docs/ATTRIBUTION.md).
+
+Parameters:
+  Project:
+    Type: String
+  ModelPackageArn:
+    Type: String
+    Description: The approved registry version being served. Recorded for audit and rollback.
+  ReleaseVersion:
+    Type: String
+  ImageUri:
+    Type: String
+    Description: Serving image pinned by digest
+    AllowedPattern: '.+@sha256:[a-f0-9]{64}'
+  ModelDataUrl:
+    Type: String
+    AllowedPattern: 's3://.+/model\.tar\.gz'
+  ServingRoleArn:
+    Type: String
+  ServingMode:
+    Type: String
+    AllowedValues: [serverless, realtime]
+    Default: serverless
+  InstanceType:
+    Type: String
+    Default: ml.t2.medium
+
+Conditions:
+  Serverless: !Equals [!Ref ServingMode, serverless]
+
+Resources:
+  EndpointLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/sagemaker/Endpoints/${Project}-classifier'
+      RetentionInDays: 7
+
+  Model:
+    Type: AWS::SageMaker::Model
+    Properties:
+      ExecutionRoleArn: !Ref ServingRoleArn
+      # Serverless endpoints do not support network isolation.
+      EnableNetworkIsolation: !If [Serverless, false, true]
+      PrimaryContainer:
+        Image: !Ref ImageUri
+        ModelDataUrl: !Ref ModelDataUrl
+      Tags:
+        - Key: Project
+          Value: !Ref Project
+        - Key: ReleaseVersion
+          Value: !Ref ReleaseVersion
+
+  EndpointConfig:
+    Type: AWS::SageMaker::EndpointConfig
+    Properties:
+      ProductionVariants:
+        - VariantName: AllTraffic
+          ModelName: !GetAtt Model.ModelName
+          InitialVariantWeight: 1
+          InitialInstanceCount: !If [Serverless, !Ref AWS::NoValue, 1]
+          InstanceType: !If [Serverless, !Ref AWS::NoValue, !Ref InstanceType]
+          ServerlessConfig: !If
+            - Serverless
+            - MemorySizeInMB: 2048
+              MaxConcurrency: 2
+            - !Ref AWS::NoValue
+      Tags:
+        - Key: Project
+          Value: !Ref Project
+        - Key: ReleaseVersion
+          Value: !Ref ReleaseVersion
+
+  Endpoint:
+    Type: AWS::SageMaker::Endpoint
+    DependsOn: EndpointLogs
+    Properties:
+      EndpointName: !Sub '${Project}-classifier'
+      EndpointConfigName: !GetAtt EndpointConfig.EndpointConfigName
+      Tags:
+        - Key: Project
+          Value: !Ref Project
+
+Outputs:
+  EndpointName:
+    Value: !GetAtt Endpoint.EndpointName
+  ModelPackageArn:
+    Value: !Ref ModelPackageArn
+  ReleaseVersion:
+    Value: !Ref ReleaseVersion

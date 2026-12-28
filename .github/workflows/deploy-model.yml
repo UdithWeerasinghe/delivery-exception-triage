@@ -1,0 +1,44 @@
+name: 3 - Deploy approved model
+
+# Separate from the build. Accepts one registry version and refuses it unless a person has
+# approved it. Rollback: run this workflow again with an earlier approved version.
+on:
+  workflow_dispatch:
+    inputs:
+      model_package_arn:
+        description: ARN of an Approved model package version
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - run: pip install 'boto3>=1.42,<2'
+      - name: Get short-lived AWS credentials for the deployment role
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Check approval, deploy and verify the live version
+        env:
+          MODEL_PACKAGE_ARN: ${{ inputs.model_package_arn }}
+        run: bash scripts/deploy-model.sh "$MODEL_PACKAGE_ARN"

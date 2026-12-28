@@ -1,0 +1,46 @@
+name: 4 - Deploy application
+
+# Deploys the guardrail and the triage function. Independent of model releases.
+on:
+  workflow_dispatch:
+    inputs:
+      demo_simulations:
+        description: Allow the "simulate" field for the demonstration
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Test the application before deployment
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+      - name: Get short-lived AWS credentials for the deployment role
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy
+        env:
+          DEMO_SIMULATIONS: ${{ inputs.demo_simulations }}
+        run: bash scripts/deploy-app.sh

@@ -1,0 +1,6 @@
+{
+  "minimum_food_safety_recall": 0.90,
+  "minimum_macro_f1": 0.80,
+  "minimum_class_recall": 0.65,
+  "minimum_food_safety_support": 30
+}

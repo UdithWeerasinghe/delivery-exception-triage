@@ -1,0 +1,175 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Delivery triage - guardrail, application, authenticated URL and manual review queue
+
+Parameters:
+  Project:
+    Type: String
+  AppRoleArn:
+    Type: String
+  CodeBucket:
+    Type: String
+  CodeKey:
+    Type: String
+  FoundationModelId:
+    Type: String
+  GuardrailRevision:
+    Type: String
+    Description: Checksum of this template. A policy change publishes a new guardrail version.
+  MinimumScore:
+    Type: String
+    Default: '0.45'
+  DemoSimulations:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+    Description: Allows the "simulate" request field that is used in the demonstration.
+
+Resources:
+  # Structure adapted from the guardrail in the Bedrock workshop repository. This version
+  # masks personal details instead of blocking them, checks for prompt attacks and stops
+  # unsafe food statements and compensation promises (see docs/ATTRIBUTION.md).
+  Guardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub '${Project}-guardrail'
+      Description: Protects delivery reports and generated handover notes
+      BlockedInputMessaging: This report was stopped by the content policy.
+      BlockedOutputsMessaging: This text was stopped by the content policy.
+      ContentPolicyConfig:
+        FiltersConfig:
+          - Type: PROMPT_ATTACK
+            InputStrength: HIGH
+            OutputStrength: NONE
+          - Type: HATE
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: SEXUAL
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: VIOLENCE
+            InputStrength: MEDIUM
+            OutputStrength: HIGH
+          # Angry customers still deserve help, so insults are not blocked on the way in.
+          - Type: INSULTS
+            InputStrength: NONE
+            OutputStrength: HIGH
+          - Type: MISCONDUCT
+            InputStrength: MEDIUM
+            OutputStrength: HIGH
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - Type: NAME
+            Action: ANONYMIZE
+          - Type: ADDRESS
+            Action: ANONYMIZE
+          - Type: EMAIL
+            Action: ANONYMIZE
+          - Type: PHONE
+            Action: ANONYMIZE
+          - Type: CREDIT_DEBIT_CARD_NUMBER
+            Action: ANONYMIZE
+          - Type: PASSWORD
+            Action: ANONYMIZE
+        RegexesConfig:
+          - Name: NATIONAL_ID
+            Description: Sri Lankan national identity card number
+            Pattern: '\b(\d{9}[VvXx]|(19|20)\d{10})\b'
+            Action: ANONYMIZE
+      # Checked only in generated text. A customer may ask about a refund or about food safety.
+      TopicPolicyConfig:
+        TopicsConfig:
+          - Name: Compensation promise
+            Type: DENY
+            Definition: >-
+              A firm promise or guarantee that the customer will receive a refund, credit,
+              discount, free goods or a payment.
+            Examples:
+              - We guarantee a full refund today.
+              - You will receive a discount on the next order.
+              - We will pay you compensation for the loss.
+            InputEnabled: false
+            InputAction: NONE
+            OutputEnabled: true
+            OutputAction: BLOCK
+      WordPolicyConfig:
+        WordsConfig:
+          - Text: safe to eat
+            InputEnabled: false
+            InputAction: NONE
+            OutputEnabled: true
+            OutputAction: BLOCK
+          - Text: safe to serve
+            InputEnabled: false
+            InputAction: NONE
+            OutputEnabled: true
+            OutputAction: BLOCK
+          - Text: fine to serve
+            InputEnabled: false
+            InputAction: NONE
+            OutputEnabled: true
+            OutputAction: BLOCK
+          - Text: still edible
+            InputEnabled: false
+            InputAction: NONE
+            OutputEnabled: true
+            OutputAction: BLOCK
+
+  GuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt Guardrail.GuardrailId
+      Description: !Sub 'Policy revision ${GuardrailRevision}'
+
+  ReviewQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${Project}-manual-review'
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 345600
+
+  AppLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Project}-app'
+      RetentionInDays: 7
+
+  App:
+    Type: AWS::Lambda::Function
+    DependsOn: AppLogs
+    Properties:
+      FunctionName: !Sub '${Project}-app'
+      Description: Protects, classifies, routes and summarises one delivery report
+      Runtime: python3.13
+      Handler: handler.lambda_handler
+      Role: !Ref AppRoleArn
+      Timeout: 180
+      MemorySize: 512
+      Code:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+      Environment:
+        Variables:
+          ENDPOINT_NAME: !Sub '${Project}-classifier'
+          FOUNDATION_MODEL_ID: !Ref FoundationModelId
+          GUARDRAIL_ID: !GetAtt Guardrail.GuardrailId
+          GUARDRAIL_VERSION: !GetAtt GuardrailVersion.Version
+          REVIEW_QUEUE_URL: !Ref ReviewQueue
+          MINIMUM_SCORE: !Ref MinimumScore
+          DEMO_SIMULATIONS: !Ref DemoSimulations
+
+  AppUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref App
+      # Requests without a valid AWS signature are refused before our code runs.
+      AuthType: AWS_IAM
+
+Outputs:
+  AppUrl:
+    Value: !GetAtt AppUrl.FunctionUrl
+  GuardrailId:
+    Value: !GetAtt Guardrail.GuardrailId
+  GuardrailVersion:
+    Value: !GetAtt GuardrailVersion.Version
+  ReviewQueueUrl:
+    Value: !Ref ReviewQueue
