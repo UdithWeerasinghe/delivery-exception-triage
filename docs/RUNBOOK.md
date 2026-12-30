@@ -6,8 +6,10 @@ Plan about two hours. Most of it is waiting for AWS.
 
 ## 1. Prepare the AWS account
 
-1. Sign in to the [AWS console](https://console.aws.amazon.com/) as an **IAM user with administrator rights**. Do not use the root user. If you only have the root user, open **IAM > Users > Create user**, allow console access, attach `AdministratorAccess`, then sign in again as that user.
-2. Choose the Region **US East (N. Virginia) us-east-1** at the top right. Stay in this Region for everything.
+1. Sign in to the [AWS console](https://console.aws.amazon.com/) with administrator rights. This depends on the account type:
+   - **New AWS experience** (sign-in with an AWS Builder ID, used for this project): the normal login already has administrator access and there is no root user. IAM users cannot sign in to the console, so do not create one.
+   - **Traditional account:** use an IAM user with `AdministratorAccess`, not the root user.
+2. Use one Region for everything. This project runs in **Asia Pacific (Mumbai) `ap-south-1`**. In the new AWS experience the Region is assigned and cannot be changed. You can read it at [settings.aws.com](https://settings.aws.com) under **Project > Overview > Additional Info**. If yours is different, replace `ap-south-1` in the steps below.
 3. Open **Billing and Cost Management > Budgets > Create budget**, use the *Monthly cost budget* template and set 5 USD with your email address.
 
 **Cost.** Nothing here runs all the time. Training and evaluation are billed for a few minutes per run, the serverless endpoint and Lambda only while they answer, and Bedrock per request. The expected total is below 2 USD. This is an estimate, so check **Billing > Bills** the next day. Prices: [SageMaker AI](https://aws.amazon.com/sagemaker/ai/pricing/), [Bedrock](https://aws.amazon.com/bedrock/pricing/).
@@ -32,6 +34,8 @@ Open the **Actions** tab. Workflow **1 - Tests** must be green. Workflow **2** s
 Open **CloudShell** (the terminal icon in the top bar of the AWS console) and run:
 
 ```bash
+echo 'export AWS_REGION=ap-south-1 AWS_DEFAULT_REGION=ap-south-1' >> ~/.bashrc
+source ~/.bashrc
 git clone https://github.com/YOUR_USER/delivery-exception-triage.git
 cd delivery-exception-triage
 bash scripts/preflight.sh
@@ -47,7 +51,7 @@ This creates the bucket, the image repository, the model registry and all IAM ro
 
 | Name | Value |
 |---|---|
-| `AWS_REGION` | `us-east-1` |
+| `AWS_REGION` | `ap-south-1` |
 | `AWS_BUILD_ROLE_ARN` | printed by the script |
 | `AWS_DEPLOY_ROLE_ARN` | printed by the script |
 
