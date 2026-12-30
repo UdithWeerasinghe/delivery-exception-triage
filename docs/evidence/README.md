@@ -8,15 +8,15 @@ Marks follow the assessment rubric. Crop or cover your email address and account
 
 | Criterion | Marks | Evidence | File or link |
 |---|---|---|---|
-| Automated cloud ML pipeline | 10 | Successful run of workflow 2 with its summary | _add link to run_ |
+| Automated cloud ML pipeline | 10 | Successful run of workflow 2 with its summary | [run 52848881479](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52848881479) |
 | | | SageMaker pipeline graph or execution steps | `01-pipeline.png` |
 | Registration gate and failure test | 10 | Local test: `python ml/local_release_test.py --data data/train_degraded.csv` | [02-local-gate-failure.txt](02-local-gate-failure.txt) |
-| | | Cloud drill: workflow 2 with `train_degraded.csv`, rejected | _add link to run_ |
+| | | Cloud drill: workflow 2 with `train_degraded.csv`, rejected | [run 52850029542](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52850029542) |
 | | | Criteria | [config/gate.json](../../config/gate.json) |
 | Registry, versioning and approval | 10 | `list-releases.sh` with at least two versions | `03-registry.png` |
 | | | `approve-model.sh` with metrics and reason | `04-approval.png` |
-| | | Workflow 3 refuses an unapproved version | `05-unapproved-blocked.png` |
-| Separate CI/CD deployment workflow | 10 | Successful run of workflow 3 with its summary | _add link to run_ |
+| | | Workflow 3 refuses an unapproved version | [run 52850034368](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52850034368), `05-unapproved-blocked.png` |
+| Separate CI/CD deployment workflow | 10 | Successful run of workflow 3 with its summary | [run 52853433974](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52853433974) |
 | | | Configuration | [deploy-model.yml](../../.github/workflows/deploy-model.yml) |
 | Authenticated inference and verification | 7 | `verify_endpoint.py`: live version, five answers, HTTP 403 without credentials | `06-verified-inference.png` |
 | Rollback strategy and verification | 3 | Written procedure | [ROLLBACK.md](../ROLLBACK.md) |
