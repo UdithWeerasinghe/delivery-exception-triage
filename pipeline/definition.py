@@ -35,8 +35,50 @@ def _condition(metric, limit):
     }
 
 
+def _training_as_processing(bucket, image, role, version, instance):
+    """Train in a processing job, for accounts without any training job quota.
+
+    Same image and same train.py. The script packs the model, because only a real
+    training job does that automatically. Returns the step and the model location.
+    """
+    folder = [f"s3://{bucket}/training-output", {"Get": "Execution.PipelineExecutionId"}]
+    step = {
+        "Name": "TrainModel",
+        "Type": "Processing",
+        "Arguments": {
+            "RoleArn": role,
+            "AppSpecification": {
+                "ImageUri": image,
+                "ContainerEntrypoint": ["python", "/opt/program/train.py"],
+                "ContainerArguments": [
+                    "--data", "/opt/ml/processing/train",
+                    "--model-dir", "/tmp/model",
+                    "--package", "/opt/ml/processing/package/model.tar.gz",
+                ],
+            },
+            "Environment": {"MODEL_VERSION": version},
+            "ProcessingInputs": [_processing_input("train", {"Get": "Parameters.TrainingDataUri"})],
+            "ProcessingResources": {"ClusterConfig": {
+                "InstanceCount": 1, "InstanceType": instance, "VolumeSizeInGB": 10,
+            }},
+            "ProcessingOutputConfig": {"Outputs": [{
+                "OutputName": "package",
+                "S3Output": {
+                    "S3Uri": {"Std:Join": {"On": "/", "Values": folder}},
+                    "LocalPath": "/opt/ml/processing/package",
+                    "S3UploadMode": "EndOfJob",
+                },
+            }]},
+            "NetworkConfig": {"EnableNetworkIsolation": True},
+            "StoppingCondition": {"MaxRuntimeInSeconds": 900},
+        },
+    }
+    return step, {"Std:Join": {"On": "/", "Values": [*folder, "model.tar.gz"]}}
+
+
 def build(*, bucket, train_uri, eval_uri, training_image, serving_image, job_role, package_group,
-          version, commit, criteria, limits, training_instance, use_spot, processing_instance):
+          version, commit, criteria, limits, training_instance, use_spot, processing_instance,
+          train_as_processing=False):
     model_uri = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
     report_folder = [f"s3://{bucket}/evaluation-output", {"Get": "Execution.PipelineExecutionId"}]
 
@@ -69,9 +111,14 @@ def build(*, bucket, train_uri, eval_uri, training_image, serving_image, job_rol
         },
     }
 
+    if train_as_processing:
+        train, model_uri = _training_as_processing(
+            bucket, training_image, job_role, version, processing_instance)
+
     evaluate = {
         "Name": "EvaluateModel",
         "Type": "Processing",
+        "DependsOn": ["TrainModel"],
         "PropertyFiles": [{
             "PropertyFileName": EVALUATION_REPORT,
             "OutputName": "evaluation",

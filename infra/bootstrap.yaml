@@ -15,8 +15,6 @@ Parameters:
     Description: Exact OIDC subjects for the main branch of this repository.
   FoundationModelId:
     Type: String
-  FoundationModelBaseId:
-    Type: String
 
 Resources:
   # ---------------------------------------------------------------- storage and registry
@@ -257,10 +255,11 @@ Resources:
                 Resource: !Sub 'arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/${Project}-classifier'
               - Sid: CallOneFoundationModelOnly
                 Effect: Allow
-                Action: bedrock:InvokeModel
-                Resource:
-                  - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${FoundationModelId}'
-                  - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/${FoundationModelBaseId}'
+                Action: bedrock-mantle:CreateInference
+                Resource: !Sub 'arn:${AWS::Partition}:bedrock-mantle:${AWS::Region}:${AWS::AccountId}:project/*'
+                Condition:
+                  StringEquals:
+                    bedrock-mantle:Model: !Ref FoundationModelId
               - Sid: ScreenText
                 Effect: Allow
                 Action: bedrock:ApplyGuardrail

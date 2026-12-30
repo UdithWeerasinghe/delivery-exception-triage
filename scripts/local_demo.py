@@ -31,7 +31,7 @@ def main():
     triage = Triage(
         guardrail=guardrail,
         classifier=Classifier(FakeSageMaker(model=lambda body: serve.classify(model, "local", body)), "local"),
-        writer=HandoverWriter(bedrock, "local", guardrail), queue=queue, minimum_score=0.45,
+        writer=HandoverWriter(bedrock, guardrail), queue=queue, minimum_score=0.45,
         log=lambda event, **fields: print("LOG", json.dumps({"event": event, **fields})))
 
     cases = [("01-late-delivery", None), ("02-food-safety-with-pii", None), ("03-late-and-warm", None),

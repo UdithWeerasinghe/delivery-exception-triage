@@ -44,14 +44,6 @@ class Guardrail:
     def __init__(self, client, guardrail_id, version):
         self._client, self._id, self._version = client, guardrail_id, version
 
-    @property
-    def converse_config(self):
-        return {
-            "guardrailIdentifier": self._id,
-            "guardrailVersion": self._version,
-            "trace": "enabled",
-        }
-
     def check(self, text, source):
         """Return (safe_text, masked_types). Raise ContentBlocked if the text is refused."""
         response = self._client.apply_guardrail(
@@ -70,21 +62,3 @@ class Guardrail:
             # If the reason is unclear we treat the text as blocked, never as safe.
             raise ContentBlocked(blocked or ["unspecified"])
         return _normalise(outputs[0]["text"]), masked
-
-
-def read_converse_trace(response):
-    """Raise ContentBlocked if a Converse call was blocked. Masking alone is allowed."""
-    if response.get("stopReason") != "guardrail_intervened":
-        return
-    trace = response.get("trace", {}).get("guardrail", {})
-    assessments = list(trace.get("inputAssessment", {}).values())
-    for group in trace.get("outputAssessments", {}).values():
-        assessments.extend(group)
-    found = actions(assessments)
-    blocked = sorted({f"{policy}:{detail}" for policy, detail, action in found if action == _BLOCKED})
-    if blocked or not any(action == "ANONYMIZED" for _, _, action in found):
-        raise ContentBlocked(blocked or ["unspecified"])
-
-
-def normalise_placeholders(text):
-    return _normalise(text)

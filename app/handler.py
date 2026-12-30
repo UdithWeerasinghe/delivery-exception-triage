@@ -8,6 +8,7 @@ import boto3
 from botocore.config import Config
 
 from classifier import Classifier
+from foundation_model import FoundationModel
 from guardrail import Guardrail
 from handover import HandoverWriter
 from triage import BadRequest, Triage, parse_request
@@ -41,10 +42,12 @@ def service():
     if _service is None:
         bedrock = _client("bedrock-runtime", 15)
         guardrail = Guardrail(bedrock, os.environ["GUARDRAIL_ID"], os.environ["GUARDRAIL_VERSION"])
+        session = boto3.Session()
+        model = FoundationModel(session.get_credentials(), session.region_name, os.environ["FOUNDATION_MODEL_ID"])
         _service = Triage(
             guardrail=guardrail,
             classifier=Classifier(_client("sagemaker-runtime", 25), os.environ["ENDPOINT_NAME"]),
-            writer=HandoverWriter(bedrock, os.environ["FOUNDATION_MODEL_ID"], guardrail),
+            writer=HandoverWriter(model, guardrail),
             queue=ReviewQueue(_client("sqs", 5), os.environ["REVIEW_QUEUE_URL"]),
             minimum_score=float(os.environ.get("MINIMUM_SCORE", "0.45")),
             log=log,

@@ -4,15 +4,14 @@ import io
 import json
 
 import boto3
-from botocore.stub import ANY, Stubber
+from botocore.stub import Stubber
 from botocore.validate import ParamValidator
+import pytest
 
 import definition
 import gate
 from classifier import Classifier
-from fakes import GOOD_NOTE
 from guardrail import Guardrail
-from handover import HandoverWriter
 
 
 def test_apply_guardrail_request_and_response():
@@ -29,20 +28,6 @@ def test_apply_guardrail_request_and_response():
         }, {"guardrailIdentifier": "abc123", "guardrailVersion": "1", "source": "INPUT",
             "content": [{"text": {"text": "I am Kamal"}}]})
         assert Guardrail(client, "abc123", "1").check("I am Kamal", "INPUT") == ("I am [NAME]", ["NAME"])
-
-
-def test_converse_request_and_response():
-    client = boto3.client("bedrock-runtime")
-    with Stubber(client) as stub:
-        stub.add_response("converse", {
-            "output": {"message": {"role": "assistant", "content": [{"text": json.dumps(GOOD_NOTE)}]}},
-            "stopReason": "end_turn",
-            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2},
-            "metrics": {"latencyMs": 1},
-        }, {"modelId": "model-1", "system": ANY, "messages": ANY, "inferenceConfig": ANY,
-            "guardrailConfig": {"guardrailIdentifier": "abc123", "guardrailVersion": "1", "trace": "enabled"}})
-        writer = HandoverWriter(client, "model-1", Guardrail(client, "abc123", "1"))
-        assert writer.write("The truck is late.", "late_delivery") == GOOD_NOTE
 
 
 def test_invoke_endpoint_request_and_response():
@@ -64,8 +49,9 @@ def pipeline(**changes):
     return definition.build(**{**values, **changes})
 
 
-def test_pipeline_registers_only_behind_the_gate():
-    train, evaluate, condition = pipeline()["Steps"]
+@pytest.mark.parametrize("as_processing", [False, True])
+def test_pipeline_registers_only_behind_the_gate(as_processing):
+    train, evaluate, condition = pipeline(train_as_processing=as_processing)["Steps"]
     assert [step["Name"] for step in (train, evaluate)] == ["TrainModel", "EvaluateModel"]
     arguments = condition["Arguments"]
     assert [step["Type"] for step in arguments["IfSteps"]] == ["RegisterModel"]
@@ -80,7 +66,19 @@ def test_cloud_gate_uses_the_same_thresholds_as_the_local_gate():
     assert cloud == {metric: limits[name] for metric, name in gate.CRITERIA.items()}
 
 
-def test_training_and_processing_arguments_match_the_sagemaker_api():
+def test_training_in_a_processing_job_hands_its_package_to_the_next_steps():
+    train, evaluate, condition = pipeline(train_as_processing=True)["Steps"]
+    register = condition["Arguments"]["IfSteps"][0]["Arguments"]
+    location = {"Std:Join": {"On": "/", "Values": [
+        "s3://bucket/training-output", {"Get": "Execution.PipelineExecutionId"}, "model.tar.gz"]}}
+    assert evaluate["DependsOn"] == ["TrainModel"]
+    assert evaluate["Arguments"]["ProcessingInputs"][0]["S3Input"]["S3Uri"] == location
+    assert register["InferenceSpecification"]["Containers"][0]["ModelDataUrl"] == location
+    assert train["Arguments"]["Environment"] == {"MODEL_VERSION": "v1"}
+
+
+@pytest.mark.parametrize("as_processing", [False, True])
+def test_training_and_processing_arguments_match_the_sagemaker_api(as_processing):
     """Replace pipeline references with sample text, then validate with the real API model."""
     def resolve(value):
         if isinstance(value, dict):
@@ -90,10 +88,11 @@ def test_training_and_processing_arguments_match_the_sagemaker_api():
         return [resolve(item) for item in value] if isinstance(value, list) else value
 
     client = boto3.client("sagemaker")
-    train, evaluate, condition = pipeline()["Steps"]
+    train, evaluate, condition = pipeline(train_as_processing=as_processing)["Steps"]
     register = condition["Arguments"]["IfSteps"][0]["Arguments"]
     for operation, arguments, extra in (
-        ("CreateTrainingJob", train["Arguments"], {"TrainingJobName": "job"}),
+        (("CreateProcessingJob", train["Arguments"], {"ProcessingJobName": "job"}) if as_processing
+         else ("CreateTrainingJob", train["Arguments"], {"TrainingJobName": "job"})),
         ("CreateProcessingJob", evaluate["Arguments"], {"ProcessingJobName": "job"}),
         ("CreateModelPackage", register, {}),
     ):

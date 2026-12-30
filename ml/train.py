@@ -6,6 +6,7 @@ Adapted from src/train.py in the SageMaker workshop repository (see docs/ATTRIBU
 import argparse
 import os
 from pathlib import Path
+import tarfile
 
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -42,6 +43,8 @@ def main():
     parser.add_argument("--data", type=Path, default=os.environ.get("TRAIN_DATA_PATH"))
     parser.add_argument("--model-dir", type=Path, default=os.environ.get("MODEL_DIR", "artifacts"))
     parser.add_argument("--version", default=os.environ.get("MODEL_VERSION", "local"))
+    # A training job packs the model folder itself. A processing job needs this option.
+    parser.add_argument("--package", type=Path, help="also write the model folder as this tar.gz")
     # SageMaker passes the word "train" as an extra argument.
     args, _ = parser.parse_known_args()
     if not args.data:
@@ -62,6 +65,11 @@ def main():
     model_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, model_dir / MODEL_FILE)
     (model_dir / VERSION_FILE).write_text(f"{args.version}\n", encoding="utf-8")
+    if args.package:
+        args.package.parent.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(args.package, "w:gz") as archive:
+            for name in (MODEL_FILE, VERSION_FILE):
+                archive.add(model_dir / name, arcname=name)
     print(f"Trained version {args.version} on {len(texts)} rows from {data.name}")
 
 

@@ -9,7 +9,7 @@ container=""
 cleanup() {
   [[ -z "$container" ]] || docker stop "$container" >/dev/null 2>&1 || true
   # Files written by the container belong to root.
-  docker run --rm --entrypoint rm -v "$work:/work" delivery-triage:training -rf /work/model /work/report \
+  docker run --rm --entrypoint rm -v "$work:/work" delivery-triage:training -rf /work/model /work/package /work/report \
     >/dev/null 2>&1 || true
   rm -rf -- "$work"
 }
@@ -23,8 +23,8 @@ cp data/train.csv "$work/train/"
 
 docker run --rm --network none -e MODEL_VERSION=ci-smoke \
   -v "$work/train:/opt/ml/input/data/train:ro" -v "$work/model:/opt/ml/model" \
-  delivery-triage:training train
-tar -czf "$work/package/model.tar.gz" -C "$work/model" .
+  -v "$work/package:/opt/ml/processing/package" delivery-triage:training \
+  --package /opt/ml/processing/package/model.tar.gz
 docker run --rm --network none --entrypoint python \
   -v "$work/package:/opt/ml/processing/model:ro" -v "$PWD/data:/opt/ml/processing/data:ro" \
   -v "$work/report:/opt/ml/processing/evaluation" delivery-triage:training \

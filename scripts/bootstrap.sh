@@ -47,7 +47,7 @@ fi
 
 deploy_stack bootstrap infra/bootstrap.yaml --capabilities CAPABILITY_IAM \
   --parameter-overrides "Project=$PROJECT" "GitHubSubjects=$subjects" \
-  "FoundationModelId=$FOUNDATION_MODEL_ID" "FoundationModelBaseId=$FOUNDATION_MODEL_BASE_ID"
+  "FoundationModelId=$FOUNDATION_MODEL_ID"
 
 build_role=$(stack_output bootstrap BuildRoleArn)
 deploy_role=$(stack_output bootstrap DeployRoleArn)

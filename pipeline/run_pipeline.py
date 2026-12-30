@@ -125,6 +125,7 @@ def main():
         training_instance=settings["TRAINING_INSTANCE_TYPE"],
         use_spot=settings["TRAINING_USE_SPOT"].lower() == "true",
         processing_instance=settings["PROCESSING_INSTANCE_TYPE"],
+        train_as_processing=settings["TRAINING_JOB_TYPE"] == "processing",
     )
     name = f"{project}-pipeline"
     action = upsert(sagemaker, name, outputs["PipelineRoleArn"], json.dumps(body), project)

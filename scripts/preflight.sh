@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/common.sh
+# The SageMaker quota list has many pages. Slow down and retry when AWS limits the request rate.
+export AWS_RETRY_MODE=adaptive AWS_MAX_ATTEMPTS=15
 
 failed=0
 echo "Region:  $AWS_REGION"
@@ -39,7 +41,9 @@ print(int(values.get(sys.argv[3], 0)))' "$work/default.json" "$work/applied.json
   fi
 }
 
-if [[ "$TRAINING_USE_SPOT" == true ]]; then
+if [[ "$TRAINING_JOB_TYPE" == processing ]]; then
+  echo "INFO  Training runs as a processing job, so no training job quota is needed."
+elif [[ "$TRAINING_USE_SPOT" == true ]]; then
   quota 1 "$TRAINING_INSTANCE_TYPE for spot training job usage"
 else
   quota 1 "$TRAINING_INSTANCE_TYPE for training job usage"
@@ -52,9 +56,13 @@ else
   quota 1 "$REALTIME_INSTANCE_TYPE for endpoint usage"
 fi
 
-if answer=$(aws bedrock-runtime converse --model-id "$FOUNDATION_MODEL_ID" \
-    --messages '[{"role":"user","content":[{"text":"Reply with the word ready."}]}]' \
-    --inference-config '{"maxTokens":10}' --query 'output.message.content[0].text' --output text 2>&1); then
+# The same code that the application uses, so this also tests the request format.
+if answer=$(PYTHONPATH=app python3 -c '
+import os, boto3
+from foundation_model import FoundationModel
+session = boto3.Session()
+model = FoundationModel(session.get_credentials(), os.environ["AWS_REGION"], os.environ["FOUNDATION_MODEL_ID"])
+print(model.complete("You are a test.", "Reply with the word ready."))' 2>&1); then
   echo "OK    Bedrock $FOUNDATION_MODEL_ID answered: $answer"
 else
   echo "FAIL  Bedrock $FOUNDATION_MODEL_ID: $answer"

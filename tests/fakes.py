@@ -5,6 +5,8 @@ import json
 
 from botocore.exceptions import ClientError
 
+from foundation_model import FoundationModelError
+
 GOOD_NOTE = {
     "summary": "The customer reports a delivery problem and needs support from the responsible team.",
     "urgency": "medium",
@@ -18,12 +20,12 @@ def client_error(code, operation="Operation"):
 
 
 class FakeBedrock:
-    """Imitates ApplyGuardrail and Converse. `answers` are returned one after another."""
+    """Imitates the guardrail and the foundation model. `answers` are returned one after another."""
 
-    def __init__(self, answers=None, guardrail_error=None, converse_error=None):
+    def __init__(self, answers=None, guardrail_error=None, model_error=None):
         self.answers = [json.dumps(GOOD_NOTE)] if answers is None else list(answers)
-        self.guardrail_error, self.converse_error = guardrail_error, converse_error
-        self.guardrail_calls, self.converse_calls = [], []
+        self.guardrail_error, self.model_error = guardrail_error, model_error
+        self.guardrail_calls, self.model_calls = [], []
 
     def apply_guardrail(self, **request):
         self.guardrail_calls.append(request)
@@ -45,17 +47,13 @@ class FakeBedrock:
                         {"type": "NAME", "match": "Nimali Perera", "action": "ANONYMIZED"}], "regexes": []}}]}
         return {"action": "NONE", "outputs": [], "assessments": [{}]}
 
-    def converse(self, **request):
-        self.converse_calls.append(request)
-        if self.converse_error:
-            raise self.converse_error
-        if "does-not-exist" in request["modelId"]:
-            raise client_error("AccessDeniedException", "Converse")
-        answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
-        if isinstance(answer, dict):
-            return answer
-        return {"stopReason": "end_turn", "output": {"message": {"role": "assistant",
-                                                                 "content": [{"text": answer}]}}}
+    def complete(self, system, user, model_id=None):
+        self.model_calls.append({"system": system, "user": user, "model": model_id})
+        if self.model_error:
+            raise self.model_error
+        if "does-not-exist" in (model_id or ""):
+            raise FoundationModelError("HTTP_403")
+        return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
 
 
 class FakeSageMaker:

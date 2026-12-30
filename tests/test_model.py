@@ -2,15 +2,18 @@
 
 import json
 from pathlib import Path
+import sys
 import threading
 import urllib.error
 import urllib.request
 
 import pytest
 
+import evaluate
 import gate
 import local_release_test
 import serve
+import train
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +34,18 @@ def test_bad_model_fails_the_gate_because_it_misses_food_safety(tmp_path):
     report = local_release_test.run(ROOT / "data" / "train_degraded.csv", "v-bad", tmp_path)
     failures = gate.check(report["multiclass_classification_metrics"], gate.thresholds())
     assert any(failure.startswith("food_safety_recall") for failure in failures)
+
+
+def test_package_from_a_processing_job_can_be_evaluated(tmp_path, monkeypatch):
+    package, report = tmp_path / "package" / "model.tar.gz", tmp_path / "evaluation.json"
+    monkeypatch.setattr(sys, "argv", [
+        "train.py", "--data", str(ROOT / "data" / "train.csv"), "--model-dir", str(tmp_path / "model"),
+        "--package", str(package), "--version", "v-package"])
+    train.main()
+    monkeypatch.setattr(sys, "argv", [
+        "evaluate.py", "--model", str(package), "--data", str(ROOT / "data" / "eval.csv"), "--report", str(report)])
+    evaluate.main()
+    assert json.loads(report.read_text(encoding="utf-8"))["modelVersion"] == "v-package"
 
 
 def test_evaluation_reports_are_not_in_the_training_data():

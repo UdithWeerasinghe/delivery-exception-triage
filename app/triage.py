@@ -10,6 +10,7 @@ import re
 from botocore.exceptions import BotoCoreError, ClientError
 
 from classifier import InvalidPrediction
+from foundation_model import FoundationModelError
 from guardrail import ContentBlocked
 import handover
 from redaction import find_personal_details, redact
@@ -19,7 +20,7 @@ from validation import InvalidOutput
 CASE_ID = re.compile(r"[A-Z]{2,6}-\d{3,10}")
 MIN_CHARS, MAX_CHARS = 10, 2_000
 SIMULATIONS = {"foundation_model_down", "classifier_down", "unsafe_output"}
-DEPENDENCY_ERRORS = (BotoCoreError, ClientError)
+DEPENDENCY_ERRORS = (BotoCoreError, ClientError, FoundationModelError)
 
 
 class BadRequest(Exception):
@@ -30,7 +31,7 @@ def error_code(error):
     """A short code for logs and responses. Never includes text from the report."""
     if isinstance(error, ClientError):
         return error.response.get("Error", {}).get("Code", "ClientError")
-    return type(error).__name__
+    return error.code if isinstance(error, FoundationModelError) else type(error).__name__
 
 
 def parse_request(body, simulations_allowed):

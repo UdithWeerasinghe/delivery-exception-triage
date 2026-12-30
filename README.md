@@ -5,7 +5,7 @@ A prototype for the support desk of a food distribution company. Drivers and res
 1. masks personal details,
 2. predicts the type of problem with a **custom model** on Amazon SageMaker AI,
 3. routes the case to the right team with fixed rules, and
-4. writes a short handover note with a **managed foundation model** (Amazon Nova 2 Lite on Amazon Bedrock).
+4. writes a short handover note with a **managed foundation model** (OpenAI gpt-oss-20b, hosted by Amazon Bedrock).
 
 All data is synthetic. All names, phone numbers and identity numbers in the examples are invented.
 
@@ -63,7 +63,7 @@ The evaluation uses 200 reports whose sentence templates never appear in the tra
 | Risk | Control | Code |
 |---|---|---|
 | Personal details reach a model | Structured details are masked in our own code, then names and addresses by a Bedrock guardrail. If the guardrail is down, no model is called. | [redaction.py](app/redaction.py), [guardrail.py](app/guardrail.py) |
-| Instructions hidden in a report | Prompt attack filter. The report is passed as marked, untrusted content. | [app.yaml](infra/app.yaml), [handover.py](app/handover.py) |
+| Instructions hidden in a report | Prompt attack filter. The report is passed between tags as untrusted content. | [app.yaml](infra/app.yaml), [handover.py](app/handover.py) |
 | Malformed model output | Strict JSON schema, one retry, then a fixed template | [validation.py](app/validation.py) |
 | Invented facts | Every number in the output must appear in the report | [validation.py](app/validation.py) |
 | "The food is safe to eat", promised refunds, links | Checked twice: by our rules and by the guardrail | [validation.py](app/validation.py), [app.yaml](infra/app.yaml) |

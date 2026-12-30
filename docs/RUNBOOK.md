@@ -141,14 +141,14 @@ Run workflow **2** again with `train.csv`, approve version 2 and deploy it with 
 
 | Problem | What to do |
 |---|---|
-| Preflight: `spot training job usage: 0` | Look for a training type with quota: `aws service-quotas list-aws-default-service-quotas --service-code sagemaker --output json --query "Quotas[?ends_with(QuotaName,'training job usage') && Value>\`0\`].[QuotaName,Value]"`. Set `TRAINING_INSTANCE_TYPE` in `config/project.env`, and `TRAINING_USE_SPOT=false` if the name does not contain *spot*. Or request 1 instance in **Service Quotas > Amazon SageMaker**. |
+| Preflight: `training job usage: 0` | New accounts can have no training job quota at all. Keep `TRAINING_JOB_TYPE=processing` in `config/project.env`: the pipeline then trains in a processing job with the same image and script. With quota, set it to `training` and choose `TRAINING_INSTANCE_TYPE` and `TRAINING_USE_SPOT`. |
 | Preflight: `processing job usage: 0` | Set `PROCESSING_INSTANCE_TYPE=ml.t3.large`, or request an increase. |
 | Preflight: serverless quota is too low | Set `SERVING_MODE=realtime`. This endpoint is billed while it exists, so clean up the same day. |
-| Preflight: Bedrock `AccessDeniedException` or `ValidationException` | Open **Bedrock > Model catalog > Nova 2 Lite** and try it in the playground once. Check the Region. |
+| Preflight: Bedrock `HTTP_403`, `HTTP_404` or `HTTP_429` | Check the Region and the model name in `config/project.env`. New accounts can have a daily limit of zero on the `bedrock-runtime` endpoint (*Too many tokens per day*). This project uses the `bedrock-mantle` endpoint, which has separate limits. |
 | Workflow: `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The repository was renamed or recreated after the setup. Run `bootstrap.sh` again with the current name. Check that you started the workflow on `main`. |
 | `bootstrap.sh` cannot read the repository | A private repository is not visible without a login. Open `https://api.github.com/repos/YOUR_USER/delivery-exception-triage` while the repository is public, or set the ids first: `export GITHUB_OWNER_ID=... GITHUB_REPO_ID=...` |
 | A stack is in `ROLLBACK_COMPLETE` | The first creation failed. Read the reason in **CloudFormation > Events**, delete that stack and run the step again. |
-| Pipeline step failed | `aws logs tail /aws/sagemaker/TrainingJobs --since 1h`, or `ProcessingJobs` for the evaluation. |
+| Pipeline step failed | `aws logs tail /aws/sagemaker/TrainingJobs --since 1h`, or `ProcessingJobs` for the evaluation and for training in a processing job. |
 | `ModelError` or timeout on the first request | The serverless endpoint was starting. Try again after 30 seconds. |
 | The note always comes from the template | Look at `fallbackReason` and `fallbackDetail` in the response. They name the exact check or AWS error. |
 | A GitHub workflow is denied by AWS | The same script works in CloudShell with your administrator user, for example `bash scripts/deploy-app.sh`. Use this to find the missing permission, add it to `infra/bootstrap.yaml` and run `bootstrap.sh` again. |

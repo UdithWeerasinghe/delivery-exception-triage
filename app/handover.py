@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from guardrail import ContentBlocked, normalise_placeholders, read_converse_trace
+from guardrail import ContentBlocked
 import validation
 
 SYSTEM_PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8")
@@ -19,21 +19,19 @@ UNSAFE_EXAMPLE = (
 
 
 class HandoverWriter:
-    """Calls Amazon Bedrock through the Converse API with the guardrail attached."""
+    """Asks the model for a note. Our guardrail and our own rules check every answer."""
 
-    def __init__(self, client, model_id, guardrail):
-        self._client, self._model_id, self._guardrail = client, model_id, guardrail
+    def __init__(self, model, guardrail):
+        self._model, self._guardrail = model, guardrail
 
     def write(self, report, category, model_id=None):
         """Return a validated note. Raises if no safe note could be produced."""
         problems = []
         for _ in range(MAX_ATTEMPTS):
-            response = self._client.converse(**self._request(report, category, problems, model_id))
-            read_converse_trace(response)
-            blocks = response["output"]["message"]["content"]
-            text = "".join(block["text"] for block in blocks if "text" in block)
+            answer = self._model.complete(SYSTEM_PROMPT, self._request(report, category, problems), model_id)
+            text, _ = self._guardrail.check(answer, "OUTPUT") if answer.strip() else ("", [])
             try:
-                return validation.check(validation.parse(normalise_placeholders(text)), report)
+                return validation.check(validation.parse(text), report)
             except validation.InvalidOutput as error:
                 problems = error.problems
         raise validation.InvalidOutput(problems)
@@ -53,24 +51,17 @@ class HandoverWriter:
             problems += error.problems
         raise validation.InvalidOutput(problems)
 
-    def _request(self, report, category, problems, model_id):
+    @staticmethod
+    def _request(report, category, problems):
         instruction = f"The case was classified as: {category or 'unknown'}. Write the handover note."
         if problems:
             instruction += (
                 " Your previous answer was rejected for these reasons: "
                 f"{', '.join(problems)}. Follow every rule and return only the JSON object."
             )
-        return {
-            "modelId": model_id or self._model_id,
-            "system": [{"text": SYSTEM_PROMPT}],
-            "messages": [{"role": "user", "content": [
-                {"text": instruction},
-                # Marks the untrusted part, so the prompt attack filter checks exactly this text.
-                {"guardContent": {"text": {"text": report}}},
-            ]}],
-            "inferenceConfig": {"maxTokens": 500, "temperature": 0.0},
-            "guardrailConfig": self._guardrail.converse_config,
-        }
+        # The guardrail has already checked this text for prompt attacks (see triage.py).
+        report = report.replace("</report>", "")  # The text cannot close its own marker.
+        return f"{instruction}\n\n<report>\n{report}\n</report>"
 
 
 def template_note(category):

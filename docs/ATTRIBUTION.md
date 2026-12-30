@@ -12,7 +12,7 @@ Both workshop repositories are published under the MIT License. The licence text
 | `ml/train.py`, `ml/evaluate.py` | S `src/train.py`, `src/evaluate.py` | New categories and data, character features, extra weight for food safety errors, separate evaluation file, more metrics |
 | `ml/serve.py` | S `src/serve.py` | Shorter, new request format, no request logging |
 | `ml/Dockerfile`, `scripts/smoke-containers.sh` | S files with the same names | New files and checks |
-| `pipeline/definition.py` | S `scripts/pipeline-definition.py` | Four gate criteria read from one file, spot training, training data parameter for the rejection drill |
+| `pipeline/definition.py` | S `scripts/pipeline-definition.py` | Four gate criteria read from one file, training in a processing job or a spot training job, training data parameter for the rejection drill |
 | `scripts/build-images.sh` | S `scripts/deploy.sh` (image publishing) | Runs in GitHub Actions, passes digests to the pipeline |
 | `scripts/deploy-model.sh` | S `scripts/deploy-approved.sh` | Serverless endpoint, asset checks, golden cases, rollback target in the summary. The blue/green drill was removed. |
 | `infra/bootstrap.yaml` | S `bootstrap.yaml`, `pipeline.yaml`, `github-deploy-iam.yaml` | All IAM in one stack, separate build role, application role, explicit deny on model approval |
