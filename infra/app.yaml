@@ -56,25 +56,55 @@ Resources:
           - Type: MISCONDUCT
             InputStrength: MEDIUM
             OutputStrength: HIGH
+      # State the input and output settings for every type. With Action alone, the live service
+      # masked generated text but did not check incoming reports at all.
       SensitiveInformationPolicyConfig:
         PiiEntitiesConfig:
           - Type: NAME
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
           - Type: ADDRESS
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
           - Type: EMAIL
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
           - Type: PHONE
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
           - Type: CREDIT_DEBIT_CARD_NUMBER
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
           - Type: PASSWORD
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
         RegexesConfig:
           - Name: NATIONAL_ID
             Description: Sri Lankan national identity card number
             Pattern: '\b(\d{9}[VvXx]|(19|20)\d{10})\b'
             Action: ANONYMIZE
+            InputEnabled: true
+            InputAction: ANONYMIZE
+            OutputEnabled: true
+            OutputAction: ANONYMIZE
       # Checked only in generated text. A customer may ask about a refund or about food safety.
       TopicPolicyConfig:
         TopicsConfig:

@@ -2,6 +2,8 @@
 
 import io
 import json
+from pathlib import Path
+import re
 
 import boto3
 from botocore.stub import Stubber
@@ -29,6 +31,17 @@ def test_apply_guardrail_request_and_response():
             "content": [{"text": {"text": "I am Kamal"}}]})
         assert Guardrail(client, "abc123", "1").check("I am Kamal", "INPUT") == ("I am [NAME]", ["NAME"])
 
+
+def test_guardrail_masks_every_detail_type_in_reports_and_in_generated_text():
+    """Without explicit input settings the live service did not check reports for names."""
+    template = (Path(__file__).parents[1] / "infra" / "app.yaml").read_text(encoding="utf-8")
+    policy = template.split("SensitiveInformationPolicyConfig:")[1].split("TopicPolicyConfig:")[0]
+    entries = re.split(r"\n\s+- (?=Type:|Name:)", policy)[1:]
+    assert len(entries) == 7 and entries[0].startswith("Type: NAME")
+    for entry in entries:
+        for setting in ("InputEnabled: true", "InputAction: ANONYMIZE",
+                        "OutputEnabled: true", "OutputAction: ANONYMIZE"):
+            assert setting in entry, f"{setting} is missing in {entry}"
 
 def test_invoke_endpoint_request_and_response():
     client = boto3.client("sagemaker-runtime")
