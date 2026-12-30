@@ -20,7 +20,8 @@ Marks follow the assessment rubric. Crop or cover your email address and account
 | | | Configuration | [deploy-model.yml](../../.github/workflows/deploy-model.yml) |
 | Authenticated inference and verification | 7 | `verify_endpoint.py`: live version, five answers, HTTP 403 without credentials | `06-verified-inference.png` |
 | Rollback strategy and verification | 3 | Written procedure | [ROLLBACK.md](../ROLLBACK.md) |
-| | | Rollback target in the deployment summary | `07-rollback-target.png` |
+| | | Rollback target in the deployment summary of version 2 | [run 52860196534](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52860196534), `07-rollback-target.png` |
+| | | Real rollback from version 2 to version 1, verified | [run 52864732212](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52864732212) |
 
 ## B. Foundation model integration (40)
 

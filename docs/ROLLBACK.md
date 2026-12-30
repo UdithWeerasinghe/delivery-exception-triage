@@ -44,6 +44,10 @@ python3 scripts/verify_endpoint.py
 
 Finally, send one food safety report through the application (`events/02-food-safety-with-pii.json`) and compare `classification.modelVersion`.
 
+## Rollback drill
+
+On 31 December 2026 the live endpoint was rolled back from version 2 (`v5.1-33a01db`) to version 1 (`v3.1-c01ea75`) with this procedure: [run 52864732212](https://github.com/UdithWeerasinghe/delivery-exception-triage/actions/runs/52864732212). Version 2 was not faulty, so step 3 was skipped. The endpoint update took about seven minutes. All five live answers then came from `v3.1-c01ea75` with the correct categories, the invalid input was refused and the request without credentials got HTTP 403.
+
 ## Limits
 
 A rollback restores the model and its container. It does not change the guardrail, the prompt or the application code. For those, revert the commit and run workflow 4.
