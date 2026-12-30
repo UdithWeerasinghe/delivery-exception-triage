@@ -1,8 +1,8 @@
 """Amazon Bedrock Guardrails as an independent safety service.
 
 ApplyGuardrail checks text without calling a foundation model. We use it to mask names and
-addresses and to stop prompt attacks before the report reaches the classifier or the
-foundation model.
+addresses that redaction.py cannot recognise, and to stop prompt attacks before the report
+reaches the classifier or the foundation model.
 """
 
 import re

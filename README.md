@@ -62,7 +62,7 @@ The evaluation uses 200 reports whose sentence templates never appear in the tra
 
 | Risk | Control | Code |
 |---|---|---|
-| Personal details reach a model | Structured details are masked in our own code, then names and addresses by a Bedrock guardrail. If the guardrail is down, no model is called. | [redaction.py](app/redaction.py), [guardrail.py](app/guardrail.py) |
+| Personal details reach a model | Our own code masks details with a fixed format, and names that follow phrases such as "this is". A Bedrock guardrail then looks for other names and addresses. If the guardrail is down, no model is called. | [redaction.py](app/redaction.py), [guardrail.py](app/guardrail.py) |
 | Instructions hidden in a report | Prompt attack filter. The report is passed between tags as untrusted content. | [app.yaml](infra/app.yaml), [handover.py](app/handover.py) |
 | Malformed model output | Strict JSON schema, one retry, then a fixed template | [validation.py](app/validation.py) |
 | Invented facts | Every number in the output must appear in the report | [validation.py](app/validation.py) |

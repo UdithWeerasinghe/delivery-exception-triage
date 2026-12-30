@@ -49,6 +49,21 @@ def test_personal_details_never_reach_the_models_or_the_queue():
     assert result["safety"]["maskedDetails"] == ["EMAIL", "NAME", "NATIONAL_ID", "PHONE"]
 
 
+def test_a_name_missed_by_the_guardrail_is_still_masked(monkeypatch):
+    # This happened with the real service: it found no name in this report.
+    bedrock = FakeBedrock()
+    monkeypatch.setattr(bedrock, "apply_guardrail",
+                        lambda **request: {"action": "NONE", "outputs": [], "assessments": [{}]})
+    result = build(bedrock)[0].run("CASE-1002", SENSITIVE)
+    assert "NAME" in result["safety"]["maskedDetails"]
+    assert "Nimali" not in json.dumps([bedrock.model_calls, result])
+
+
+def test_the_guardrail_masks_a_name_that_our_code_cannot_recognise():
+    triage, bedrock, *_ = build()
+    result = triage.run("CASE-1002", "The truck left before Nimali Perera could count the boxes.")
+    assert result["safety"]["textSentToModels"] == "The truck left before [NAME] could count the boxes."
+
 def test_guardrail_outage_stops_the_case_before_any_model_call():
     triage, bedrock, sagemaker, queue, _ = build(
         FakeBedrock(guardrail_error=ConnectTimeoutError(endpoint_url="https://bedrock")))
